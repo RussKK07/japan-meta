@@ -69,5 +69,20 @@ const sources = {
   "geo47": {"label": "J-LIS「沖縄県内の市区町村」", "url": "https://www.j-lis.go.jp/spd/code-address/kyuusyuu/cms_16814187.html"},
   "tel1": {"label": "NTT東日本「単位料金区域別市外局番等一覧表」01〜", "url": "https://www.ntt-east.co.jp/info-st/mutial/suburbs/numlist/pdf/ma_area1.pdf"},
   "tel2": {"label": "NTT東日本「単位料金区域別市外局番等一覧表」02〜", "url": "https://www.ntt-east.co.jp/info-st/mutial/suburbs/numlist/pdf/ma_area2.pdf"},
-  "west": {"label": "NTT西日本「単位料金区域別市外局番等一覧表」05〜09", "url": "https://www.ntt-west.co.jp/open/tani_ryoukin_0509/pdf/areapay3.pdf"}
+  "west": {"label": "NTT西日本「単位料金区域別市外局番等一覧表」05〜09", "url": "https://www.ntt-west.co.jp/open/tani_ryoukin_0509/pdf/areapay3.pdf"},
+  "street": {"label": "久留米市「表示板の取り付けについて」", "url": "https://www.city.kurume.fukuoka.jp/1050kurashi/2080juutaku/3080juukyohyoji/2011-0629-1019-511.html"},
+  "signage": {"label": "国土交通省「案内標識の基礎知識」", "url": "https://www.mlit.go.jp/road/sign/sign/annai/direction-sign.htm"},
+  "distances": {"label": "国土交通省「案内標識に表示される目標地の基準」", "url": "https://www.mlit.go.jp/road/soudan/soudan_04a_02.html"},
+  "crossing": {"label": "国土交通省「道路標識等・交差点名標識」", "url": "https://www.mlit.go.jp/road/sign/sign/"},
+  "routes": {"label": "国土交通省「一般国道路線別一覧表」", "url": "https://www.mlit.go.jp/road/toukei_chousa/road_db/pdf/2025/0-1all.pdf#page=95"},
+  "qroutes": {"label": "九州地方整備局「管内主要路線図」", "url": "https://www.qsr.mlit.go.jp/n-michi/file/R06tunnel.pdf#page=3"},
+  "free": {"label": "KDDI「フリーコール」", "url": "https://biz.kddi.com/service/free-call/"},
+  "tel3": {"label": "NTT東日本「03から始まる市外局番」", "url": "https://www.ntt-east.co.jp/info-st/mutial/suburbs/numlist/pdf/ma_area3.pdf"},
+  "tel4": {"label": "NTT東日本「04から始まる市外局番」", "url": "https://www.ntt-east.co.jp/info-st/mutial/suburbs/numlist/pdf/ma_area4.pdf"},
+  "yellow": {"label": "山口県立山口図書館「黄色いガードレールのひみつ」", "url": "https://library.pref.yamaguchi.lg.jp/konogoro/2165/"},
+  "pipe": {"label": "新潟県「消雪パイプ」", "url": "https://www.pref.niigata.lg.jp/sec/nagaoka_seibi/1195402265145.html"},
+  "okinawa": {"label": "沖縄県「沖縄の気候」", "url": "https://www.pref.okinawa.jp/kyoiku/kodomo/1002657/1002661/index.html"},
+  "bearing": {"label": "国土地理院「方位や磁北を知る」", "url": "https://maps.gsi.go.jp/help/intro/school/houijihoku.html"},
+  "station": {"label": "JR東日本「首都圏エリアへ駅ナンバリングを導入します」", "url": "https://www.jreast.co.jp/press/2016/20160402.pdf#page=4"},
+  "store": {"label": "セイコーマート「2025年12月末時点の店舗数」", "url": "https://www.seicomart.co.jp/images/release/release20260109.pdf#page=2"}
 };

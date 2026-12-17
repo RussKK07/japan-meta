@@ -9,18 +9,20 @@
   <script defer src="./data/sources.js"></script>
   <script defer src="./data/questions.js"></script>
   <script defer src="./data/prefectures.js"></script>
+  <script defer src="./data/basics.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
   <header><div class="wrap mast"><a href="#home" class="brand" lang="en"><span class="compass" aria-hidden="true">◈</span> JAPAN META</a>
-    <nav aria-label="メイン"><a href="#home">トレーニング</a><a href="#guide">攻略図鑑</a></nav>
+    <nav aria-label="メイン"><a href="#basics">実戦入門</a><a href="#home">トレーニング</a><a href="#guide">攻略図鑑</a></nav>
   </div></header>
   <main class="wrap">
     <section id="home" aria-label="トレーニング">
       <div class="hero">
         <div class="intro"><p class="eyebrow">GeoGuessr 日本マップ攻略</p><h1>この風景は、<br>日本のどこ？</h1>
           <p>電柱の番号札、道路標識、家並み。<br>風景の中のヒントを、クイズで覚えよう。</p>
-          <button class="primary" id="mixed">全ジャンルで10問 <span aria-hidden="true">→</span></button>
+          <div class="hero-actions"><a class="primary" href="#basics">初めての日本マップ →</a>
+            <button id="mixed">全ジャンルで10問</button></div>
         </div>
         <figure class="cover"><img src="./assets/ine.webp" alt="伊根湾の岸に沿って山あいに続く舟屋の集落"><figcaption>京都府伊根町・伊根湾　<a href="#credits">写真クレジット</a></figcaption></figure>
       </div>
@@ -33,11 +35,21 @@
       </div>
       <div class="section-title"><h2>ジャンル別トレーニング</h2><a href="#guide">攻略図鑑を開く ↗</a></div><div id="modes" class="topics"></div>
     </section>
+    <section id="basics" hidden>
+      <div class="topline"><a href="#home">← ホーム</a><a href="#reference">早見表へ ↓</a></div>
+      <h1>初めての日本マップ</h1>
+      <p>まず周囲の文字を探し、別のヒントと照合して、最後に出発地点を地図で探します。各章5問、好きな章から練習できます。</p>
+      <div class="course-status"><span id="learned"></span><progress id="course-progress" aria-label="入門の正解数"></progress></div>
+      <div id="lessons"></div>
+      <h2 id="reference" tabindex="-1">プレイ前の早見表</h2>
+      <div id="tables"></div>
+    </section>
     <section id="quiz" class="panel" hidden>
-      <div class="topline"><a href="#home">← ホーム</a><span id="progress"></span></div>
+      <div class="topline"><a href="#home" id="back">← ホーム</a><span id="progress"></span></div>
       <progress id="bar" max="10" value="1" aria-label="トレーニングの進捗"></progress>
       <p id="category" class="eyebrow"></p><h1 id="question" tabindex="-1"></h1>
-      <div id="visual"></div><div id="map-controls" hidden>
+      <div id="visual"></div>
+      <details id="hint" hidden><summary>ヒントを見る</summary><p></p></details><div id="map-controls" hidden>
         <p>地図をタップするか、一覧から都道府県を選んでください。</p>
         <label>地図の表示範囲 <select id="region"></select></label>
         <svg id="map" viewBox="0 0 560 610" role="group" aria-label="都道府県を選択する日本地図"></svg>
@@ -47,7 +59,7 @@
       <div id="choices" class="choices"></div><div id="feedback" hidden role="status"></div>
       <button class="primary" id="next" hidden>次の問題</button>
     </section>
-    <section id="result" class="panel" hidden><p class="eyebrow">学習結果</p><h1 tabindex="-1">トレーニング終了</h1><strong id="score"></strong><p id="summary"></p><button data-mode="review" class="primary" id="retry">間違い復習を始める</button> <a href="#home">ホームに戻る</a></section>
+    <section id="result" class="panel" hidden><p class="eyebrow">学習結果</p><h1 tabindex="-1">トレーニング終了</h1><strong id="score"></strong><p id="summary"></p><div id="lesson-result" hidden></div><button data-mode="review" class="primary" id="retry">間違い復習を始める</button> <a href="#home">ホームに戻る</a></section>
     <section id="guide" hidden><p class="eyebrow">日本マップの手がかり</p><h1 tabindex="-1">攻略図鑑</h1>
       <div class="filters"><label>キーワード<input type="search" id="search" placeholder="例：新潟、六角形、092"></label><label>ジャンル<select id="filter"></select></label></div>
       <p id="found" role="status"></p><div class="entries" id="entries"></div>
@@ -56,6 +68,7 @@
       <h2>伊根湾</h2><p>「Inefunaya.jpg」／ FITM 撮影。著作者がパブリックドメインとして公開。掲載用に縮小し、WebPに変換しました。<a href="https://commons.wikimedia.org/wiki/File:Inefunaya.jpg">元の写真と権利表示 ↗</a></p>
       <h2>白川郷の合掌造り</h2><p>「Shirakawago Japanese Old Village 005.jpg」／ Takahashi J 撮影。縮小・WebP変換した掲載画像にも同じ <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> を適用しています。<a href="https://commons.wikimedia.org/wiki/File:Shirakawago_Japanese_Old_Village_005.jpg">元の写真と権利表示 ↗</a></p>
       <h2>日本地図</h2><p>Natural Earth の1:10m Admin 1境界データを簡略化し、沖縄県を別枠に配置しました。<a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/">地図データ ↗</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/">利用条件（パブリックドメイン）↗</a></p>
+      <h2>実戦入門の練習図</h2><p>看板や標識、出発地点を探す地図は当サイトで作成した模式図です。地名の組み合わせや距離は練習用に設定しています。</p>
       <h2>電柱番号札の模式図</h2><p>九州電力送配電の番号の読み順に基づき、架空の番号で作図しました。<a href="https://www.kyuden.co.jp/td/functions/faq/site.html">番号札の読み方 ↗</a></p>
       <h2>路線番号の模式図</h2><p>国土交通省の解説をもとに、形の違いを学ぶ図を当サイトで作成しました。<a href="https://www.mlit.go.jp/road/sign/sign/annai/hqa03.htm">標識Q＆A ↗</a></p>
     </section>
