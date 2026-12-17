@@ -128,3 +128,54 @@ footer p { margin: 5px 0; }
 .plate span { writing-mode: vertical-rl; text-orientation: upright; align-self: start; }
 h1[tabindex="-1"]:focus { outline: none; }
 #map path { -webkit-tap-highlight-color: transparent; }
+
+/* First steps and practice scenes */
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.hero-actions .primary, #mixed { margin: 0; border-radius: 8px; padding: 12px 15px; text-decoration: none; font-size: .94rem; }
+#mixed { color: white; background: transparent; border-color: #91aba2; }
+#mixed:hover { background: #325c50; }
+#basics h1 { margin: 20px 0 10px; }
+#basics > p { max-width: 42em; }
+.course-status { margin: 22px 0; color: var(--green); font-weight: 650; }
+.course-status progress { height: 10px; margin: 8px 0; }
+#lessons { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+#lessons article, #tables details { background: white; border: 1px solid var(--edge); border-radius: 12px; padding: 20px; }
+#lessons article { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+#lessons .topline { width: 100%; flex-wrap: wrap; gap: 4px; }
+#lessons h2 { font-size: 1.15rem; margin: 0; }
+#lessons small { color: var(--muted); }
+.example, #hint p { background: #edf2e6; padding: 12px; border-radius: 6px; width: 100%; }
+#lessons button { margin-top: auto; }
+#lessons details, #tables a { font-size: .85rem; }
+#tables details { margin-bottom: 10px; }
+#tables dl { display: grid; grid-template-columns: auto 1fr; gap: 0; }
+#tables dt, #tables dd { padding: 6px 10px; border-bottom: 1px solid var(--edge); margin: 0; }
+#tables dt { font-weight: 700; color: var(--green); }
+#hint, #lesson-result { margin-bottom: 16px; }
+#hint summary { color: var(--green); font-size: .92rem; }
+#hint p { margin-top: 8px; }
+.clues { background: #183f69; color: white; border: 3px double white; padding: 8px 14px; border-radius: 9px; }
+.clues > div { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 7px 0; }
+.clues > div + div { border-top: 1px solid #7891a9; }
+.clues span { font-size: .88rem; color: #dbe8f7; }
+.clues b { font-size: 1.18rem; }
+.plan { width: min(100%, 310px); margin: auto; aspect-ratio: 1; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; position: relative; border-radius: 10px; background-color: #dee7d5; background-image: linear-gradient(90deg, transparent 39%, white 39% 61%, transparent 61%), linear-gradient(transparent 39%, white 39% 61%, transparent 61%); background-size: 33.3333% 33.3333%; }
+.plan :is(span, button) { display: grid; place-items: center; background: var(--green); color: white; width: 44px; height: 44px; padding: 0; font-weight: 750; border-radius: 50%; }
+.plan :first-child { position: absolute; top: 5px; left: 6px; color: var(--green); background: transparent; }
+.plan :nth-child(2) { grid-area: 1 / 2; }
+.plan :nth-child(3) { grid-area: 2 / 3; }
+.plan :nth-child(4) { grid-area: 3 / 2; }
+.plan :nth-child(5) { grid-area: 2 / 1; }
+.plan :last-child { grid-area: 2 / 2; width: auto; padding: 0 8px; border-radius: 5px; color: var(--ink); background: var(--leaf); }
+@media (max-width: 760px) {
+  #lessons { grid-template-columns: 1fr; }
+  .mast { flex-wrap: wrap; gap: 6px; padding: 12px 0; }
+  nav { flex-wrap: wrap; }
+  #basics .topline { font-size: .9rem; }
+  #tables dt, #tables dd { padding: 6px 4px; }
+}
+
+.plan button:hover:enabled { color: var(--green); background: var(--leaf); }
+.plan button.correct { color: var(--ink); background: var(--leaf); border: 3px solid #38753a; }
+.plan button.wrong { color: white; background: #9f4433; }
+.plan button:disabled:not(.correct, .wrong) { background: #63736d; }

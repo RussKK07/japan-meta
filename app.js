@@ -2,6 +2,7 @@
 
 const $ = id => document.getElementById(id);
 const categoryNotes = {
+  '実戦入門': '文字探しからピンの位置合わせまで',
   '電力会社': '送配電エリアと県境の例外',
   '電柱': '番号札の文字・向き・位置',
   'マンホール': '自治体ごとの図柄と由来',
@@ -65,13 +66,55 @@ function link(label, url) {
   return a;
 }
 function addSources(parent, q) {
-  for (const id of [q.source, q.also].filter(Boolean)) {
+  for (const id of [q.source, q.also, ...(q.extraSources || [])].filter(Boolean)) {
     const {label, url} = sources[id];
     const line = el('div');
     line.append(link(label + ' ↗', url));
     parent.append(line);
   }
 }
+function practiceFigure(q, interactive = false) {
+  if (q.media) return figure(q.media);
+  const box = el('figure');
+  box.className = 'study-figure practice';
+  if (q.shield) {
+    const field = el('div');
+    field.className = 'sign-field';
+    const sign = el('span', q.number);
+    const national = q.shield === 'national';
+    sign.className = 'sign ' + (national ? 'triangle' : 'hex');
+    field.setAttribute('role', 'img');
+    field.setAttribute('aria-label', (national ? '逆三角形' : '六角形') + 'の中に' + q.number);
+    field.append(sign);
+    box.append(field);
+  } else if (q.plan) {
+    const plan = el('div');
+    plan.className = 'plan';
+    plan.setAttribute('role', interactive ? 'group' : 'img');
+    plan.setAttribute('aria-label', '中央に' + q.plan + '。北がA、東がB、南がC、西がD。各1区画。');
+    plan.append(el('span', '↑ 北'));
+    for (const letter of ['A', 'B', 'C', 'D']) {
+      const marker = el(interactive ? 'button' : 'span', letter);
+      if (interactive) marker.onclick = () => answer(letter);
+      plan.append(marker);
+    }
+    plan.append(el('span', q.plan));
+    box.append(plan);
+    if (interactive) box.append(el('small', '地図のA〜Dを押して回答してください。'));
+  } else if (q.clues) {
+    const board = el('div');
+    board.className = 'clues';
+    for (const [label, value] of q.clues) {
+      const row = el('div');
+      row.append(el('span', label), el('b', value));
+      board.append(row);
+    }
+    box.append(board);
+  } else return document.createDocumentFragment();
+  box.append(el('figcaption', q.plan ? '練習用の地図・交差点の間隔は1区画' : '練習用の表示例'));
+  return box;
+}
+
 function figure(id) {
   const info = media[id];
   const box = el('figure');
@@ -117,7 +160,9 @@ function navigate(screen) {
 }
 function display() {
   let screen = location.hash.slice(1);
-  if (!['home','guide','credits','quiz','result'].includes(screen)) screen = 'home';
+  const reference = screen === 'reference';
+  if (reference) screen = 'basics';
+  if (!['home','guide','credits','quiz','result','basics'].includes(screen)) screen = 'home';
   if (screen === 'quiz' && (!queue.length || finished)) screen = 'home';
   if (screen === 'result' && !finished) screen = 'home';
   document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== screen);
@@ -127,30 +172,38 @@ function display() {
   });
   if (screen === 'home' || screen === 'result') refreshHome();
   if (screen === 'guide') filterGuide();
+  if (screen === 'basics') updateLessons();
   window.scrollTo(0, 0);
   const heading = $(screen).querySelector('h1');
   heading.setAttribute('tabindex', '-1');
   heading.focus({preventScroll:true});
+  if (reference) {
+    $('reference').scrollIntoView();
+    $('reference').focus({preventScroll:true});
+  }
 }
 window.addEventListener('hashchange', display);
 window.addEventListener('storage', event => {
   if (event.key === key || event.key === null) {
     records = readRecords();
     refreshHome();
+    updateLessons();
   }
 });
 
 function makeQueue(selectedMode) {
+  if (lessons.some(l => l.id === selectedMode)) return basics.filter(q => q.lesson === selectedMode);
   let pool = questions;
   if (selectedMode === 'review') return shuffled(pool.filter(q => records[q.id]?.wrong)).slice(0, 10);
   if (selectedMode === 'map') pool = pool.filter(q => q.map);
-  else if (selectedMode === 'image') pool = pool.filter(q => q.media);
+  else if (selectedMode === 'image') pool = pool.filter(q => q.media || q.shield || q.plan);
   else if (selectedMode !== 'mixed') pool = pool.filter(q => q.category === selectedMode);
   const weak = shuffled(pool.filter(q => records[q.id]?.wrong)).slice(0, 3);
   const rest = shuffled(pool.filter(q => !weak.includes(q)));
   if (selectedMode === 'mixed') {
     // Give each subject a place in the session, even as some catalogs grow much larger.
     for (const cat of shuffled(Object.keys(categoryNotes))) {
+      if (weak.length >= 10) break;
       if (weak.some(q => q.category === cat)) continue;
       const index = rest.findIndex(q => q.category === cat);
       if (index >= 0) weak.push(rest.splice(index, 1)[0]);
@@ -175,15 +228,23 @@ function render() {
   $('progress').textContent = (pos + 1) + ' / ' + queue.length;
   $('bar').max = queue.length;
   $('bar').value = pos + 1;
-  $('category').textContent = q.category + (mode === 'map' ? ' ／ 地図回答' : '');
+  const lesson = lessons.find(l => l.id === q.lesson);
+  const inCourse = mode === q.lesson;
+  $('back').href = inCourse ? '#basics' : '#home';
+  $('back').textContent = inCourse ? '← 入門一覧' : '← ホーム';
+  $('category').textContent = lesson ? lesson.title : q.category + (mode === 'map' ? ' ／ 地図回答' : '');
+  $('hint').hidden = !lesson;
+  $('hint').open = false;
+  $('hint').querySelector('p').textContent = lesson?.tip || '';
   $('question').textContent = q.prompt;
-  $('visual').replaceChildren(...(q.media ? [figure(q.media)] : []));
+  $('visual').replaceChildren(practiceFigure(q, true));
   $('feedback').hidden = true;
   $('next').hidden = true;
   $('choices').replaceChildren();
+  $('choices').hidden = Boolean(q.plan);
   $('map-controls').hidden = mode !== 'map';
   if (mode === 'map') resetMap();
-  else {
+  else if (!q.plan) {
     for (const choice of shuffled([q.answer, ...q.others])) {
       const button = el('button', choice);
       button.onclick = () => answer(choice);
@@ -205,7 +266,7 @@ function answer(choice) {
   records[q.id] = {total:r.total + 1, good:r.good + Number(ok), wrong:!ok};
   try { localStorage.setItem(key, JSON.stringify(records)); }
   catch { $('storage-note').hidden = false; }
-  for (const button of $('choices').children) {
+  for (const button of document.querySelectorAll('#choices button, #visual .plan button')) {
     button.disabled = true;
     if (button.textContent === q.answer) button.classList.add('correct');
     else if (button.textContent === choice) button.classList.add('wrong');
@@ -227,6 +288,7 @@ function answer(choice) {
   $('next').textContent = pos + 1 === queue.length ? '結果を見る' : '次の問題';
   $('next').hidden = false;
   $('next').focus({preventScroll:true});
+  if ($('next').getBoundingClientRect().bottom > innerHeight) feedback.scrollIntoView({block:'center'});
 }
 $('next').onclick = () => {
   if (!locked || finished) return;
@@ -239,6 +301,24 @@ $('next').onclick = () => {
   $('score').textContent = score + ' / ' + queue.length + ' 問正解';
   $('summary').textContent = '今回の正答率は ' + Math.round(100 * score / queue.length) + '%。' +
     (score < queue.length ? '間違えた問題は復習に追加されました。' : '全問正解です。');
+  const chapter = lessons.findIndex(l => l.id === mode);
+  const result = $('lesson-result');
+  result.replaceChildren();
+  result.hidden = chapter < 0;
+  if (chapter >= 0) {
+    const next = lessons[chapter + 1];
+    if (next) {
+      const button = el('button', '次の章へ　' + next.title + ' →');
+      button.className = 'primary';
+      button.onclick = () => start(next.id);
+      result.append(button);
+    } else {
+      result.append(el('p', '最終章です。入門一覧で各章の正解数と早見表を確認できます。'));
+    }
+    const back = el('a', '入門一覧へ');
+    back.href = '#basics';
+    result.append(back);
+  }
   navigate('result');
 };
 
@@ -294,7 +374,7 @@ function filterGuide() {
   const keyword = $('search').value.trim().normalize('NFKC').toLowerCase();
   const category = $('filter').value;
   const matches = questions.filter(q => (!category || q.category === category) &&
-    [q.category, q.prompt, q.answer, q.note].join(' ').normalize('NFKC').toLowerCase().includes(keyword));
+    [q.category, q.prompt, q.answer, q.note, ...(q.clues || []).flat()].join(' ').normalize('NFKC').toLowerCase().includes(keyword));
   $('found').textContent = matches.length ? matches.length + '件の手がかり' : '一致する手がかりがありません。別の言葉で検索してください。';
   const fragment = document.createDocumentFragment();
   for (const q of matches) {
@@ -305,7 +385,7 @@ function filterGuide() {
     entry.append(summary);
     entry.addEventListener('toggle', () => {
       if (!entry.open || entry.childElementCount > 1) return;
-      if (q.media) entry.append(figure(q.media));
+      entry.append(practiceFigure(q));
       entry.append(el('b', q.answer), el('p', q.note));
       addSources(entry, q);
     });
@@ -329,5 +409,41 @@ for (const [cat, description] of Object.entries(categoryNotes)) {
 }
 $('filter').onchange = filterGuide;
 $('search').oninput = filterGuide;
+function updateLessons() {
+  const mastered = q => records[q.id]?.good > 0 && !records[q.id].wrong;
+  const done = basics.filter(mastered).length;
+  $('learned').textContent = '直近の回答が正解　' + done + ' / ' + basics.length + '問';
+  $('course-progress').max = basics.length;
+  $('course-progress').value = done;
+  $('lessons').replaceChildren();
+  for (const [index, lesson] of lessons.entries()) {
+    const items = basics.filter(q => q.lesson === lesson.id);
+    const count = items.filter(mastered).length;
+    const card = el('article');
+    const head = el('div');
+    head.className = 'topline';
+    head.append(el('h2', (index + 1) + '. ' + lesson.title), el('small', count + ' / ' + items.length + '問'));
+    const example = el('p', lesson.example);
+    example.className = 'example';
+    const startButton = el('button', count === items.length ? 'もう一度練習' : items.length + '問を解く →');
+    startButton.className = 'primary';
+    startButton.onclick = () => start(lesson.id);
+    const refs = el('details');
+    refs.append(el('summary', '出典'));
+    addSources(refs, lesson);
+    card.append(head, el('p', lesson.tip), example, startButton, refs);
+    $('lessons').append(card);
+  }
+}
+
+for (const table of quickTables) {
+  const details = el('details');
+  const list = el('dl');
+  for (const [key, value] of table.rows) list.append(el('dt', key), el('dd', value));
+  details.append(el('summary', table.title), list);
+  if (table.note) details.append(el('p', table.note));
+  addSources(details, table);
+  $('tables').append(details);
+}
 setupMap();
 display();

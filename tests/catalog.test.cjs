@@ -5,10 +5,10 @@ const vm = require('node:vm');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const files = ['data/questions.js', 'data/sources.js', 'data/prefectures.js'];
+const files = ['data/questions.js', 'data/basics.js', 'data/sources.js', 'data/prefectures.js'];
 const script = files.map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
-const { questions, sources, prefecturePaths } = vm.runInNewContext(
-  script + '\n;({questions, sources, prefecturePaths})'
+const { questions, sources, prefecturePaths, basics, lessons, quickTables } = vm.runInNewContext(
+  script + '\n;({questions, sources, prefecturePaths, basics, lessons, quickTables})'
 );
 const ids = new Set(questions.map(q => q.id));
 
@@ -37,4 +37,18 @@ test('地図と地図回答問題の両方が47都道府県をカバーする', 
   assert.equal(names.length, 47);
   assert.deepEqual(new Set(questions.filter(q => q.map).map(q => q.answer)), new Set(names));
   for (const d of Object.values(prefecturePaths)) assert.match(d, /^M.+Z$/);
+});
+
+test('入門の各章は5問で構成し、早見表を含む全資料を参照できる', () => {
+  assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length);
+  assert.equal(basics.length, lessons.length * 5);
+  for (const lesson of lessons) {
+    const items = basics.filter(q => q.lesson === lesson.id);
+    assert.equal(items.length, 5, lesson.id);
+    assert.ok(items.every(q => ids.has(q.id)));
+  }
+  for (const item of [...lessons, ...quickTables]) {
+    assert.ok(sources[item.source]);
+    for (const id of [item.also, ...(item.extraSources || [])].filter(Boolean)) assert.ok(sources[id]);
+  }
 });
